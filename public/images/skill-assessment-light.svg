@@ -1,0 +1,106 @@
+<svg width="640" height="520" viewBox="0 0 640 520" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SkillKwiz verified skill assessment illustration">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="640" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0F7FF"/>
+      <stop offset="100%" stop-color="#E4F0FF"/>
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00418D"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#00418D" flood-opacity="0.10"/>
+    </filter>
+    <filter id="miniShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#00418D" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <!-- Soft light canvas -->
+  <rect width="640" height="520" rx="20" fill="url(#bgGrad)"/>
+
+  <!-- Subtle decorative circles -->
+  <circle cx="96" cy="92" r="56" fill="#C3DFFF" fill-opacity="0.55"/>
+  <circle cx="562" cy="436" r="78" fill="#C3DFFF" fill-opacity="0.45"/>
+  <circle cx="536" cy="84" r="14" fill="#F6C648" fill-opacity="0.65"/>
+  <circle cx="88" cy="422" r="10" fill="#F73E5D" fill-opacity="0.55"/>
+
+  <!-- Subtle dot grid -->
+  <g fill="#335F92" fill-opacity="0.16">
+    <circle cx="48" cy="180" r="2.5"/><circle cx="72" cy="180" r="2.5"/><circle cx="96" cy="180" r="2.5"/>
+    <circle cx="48" cy="204" r="2.5"/><circle cx="72" cy="204" r="2.5"/><circle cx="96" cy="204" r="2.5"/>
+    <circle cx="548" cy="296" r="2.5"/><circle cx="572" cy="296" r="2.5"/><circle cx="596" cy="296" r="2.5"/>
+    <circle cx="548" cy="320" r="2.5"/><circle cx="572" cy="320" r="2.5"/><circle cx="596" cy="320" r="2.5"/>
+  </g>
+
+  <!-- Main light dashboard card -->
+  <g filter="url(#cardShadow)">
+    <rect x="92" y="88" width="456" height="332" rx="18" fill="#FFFFFF"/>
+    <rect x="92" y="88" width="456" height="52" rx="18" fill="#F8FBFF"/>
+    <rect x="92" y="122" width="456" height="18" fill="#F8FBFF"/>
+    <line x1="92" y1="140" x2="548" y2="140" stroke="#E2ECFA" stroke-width="1.5"/>
+
+    <!-- Window dots -->
+    <circle cx="122" cy="114" r="5" fill="#F73E5D" fill-opacity="0.85"/>
+    <circle cx="140" cy="114" r="5" fill="#F6C648" fill-opacity="0.9"/>
+    <circle cx="158" cy="114" r="5" fill="#22C55E" fill-opacity="0.8"/>
+
+    <!-- Header label pill -->
+    <rect x="412" y="103" width="114" height="22" rx="11" fill="#E6F2FF"/>
+    <circle cx="427" cy="114" r="4" fill="#22C55E"/>
+    <text x="438" y="118" font-family="Inter, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#00418D">Verified Center</text>
+
+    <!-- Card heading -->
+    <text x="122" y="178" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#0F2A56">Candidate Skill Profile</text>
+    <text x="122" y="198" font-family="Inter, Arial, sans-serif" font-size="11.5" fill="#64748B">Authenticated results ready for instant hiring review</text>
+
+    <!-- Metric bar 1 -->
+    <text x="122" y="236" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E293B">Technical Skills</text>
+    <text x="498" y="236" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#00418D" text-anchor="end">92%</text>
+    <rect x="122" y="246" width="376" height="10" rx="5" fill="#EBF2FC"/>
+    <rect x="122" y="246" width="346" height="10" rx="5" fill="url(#blueGrad)"/>
+
+    <!-- Metric bar 2 -->
+    <text x="122" y="284" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E293B">Problem Solving</text>
+    <text x="498" y="284" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#00418D" text-anchor="end">86%</text>
+    <rect x="122" y="294" width="376" height="10" rx="5" fill="#EBF2FC"/>
+    <rect x="122" y="294" width="323" height="10" rx="5" fill="#3B82F6"/>
+
+    <!-- Metric bar 3 -->
+    <text x="122" y="332" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#1E293B">Domain Expertise</text>
+    <text x="498" y="332" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#00418D" text-anchor="end">89%</text>
+    <rect x="122" y="342" width="376" height="10" rx="5" fill="#EBF2FC"/>
+    <rect x="122" y="342" width="334" height="10" rx="5" fill="#F6C648"/>
+
+    <!-- Footer tags inside card -->
+    <rect x="122" y="374" width="112" height="28" rx="8" fill="#F1F5F9"/>
+    <text x="178" y="392" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">Proctored Exam</text>
+
+    <rect x="246" y="374" width="116" height="28" rx="8" fill="#F1F5F9"/>
+    <text x="304" y="392" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#334155" text-anchor="middle">Biometric Check</text>
+
+    <rect x="374" y="374" width="124" height="28" rx="8" fill="#FFF1F3"/>
+    <text x="436" y="392" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#F73E5D" text-anchor="middle">Instant Reports</text>
+  </g>
+
+  <!-- Floating verified badge (top-right) -->
+  <g filter="url(#miniShadow)">
+    <rect x="444" y="42" width="144" height="60" rx="14" fill="#FFFFFF"/>
+    <circle cx="476" cy="72" r="18" fill="#E8F8EE"/>
+    <path d="M468.5 72.5L473.5 77.5L484 67" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="502" y="69" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#0F2A56">ID Verified</text>
+    <text x="502" y="84" font-family="Inter, Arial, sans-serif" font-size="10" fill="#64748B">100% Secure</text>
+  </g>
+
+  <!-- Floating score chip (bottom-left) -->
+  <g filter="url(#miniShadow)">
+    <rect x="46" y="384" width="166" height="66" rx="14" fill="#00418D"/>
+    <circle cx="80" cy="417" r="19" fill="#FFFFFF" fill-opacity="0.16"/>
+    <path d="M74 422V414M80 422V410M86 422V417" stroke="#F6C648" stroke-width="3" stroke-linecap="round"/>
+    <text x="110" y="413" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">85th %ile</text>
+    <text x="110" y="430" font-family="Inter, Arial, sans-serif" font-size="10.5" fill="#C3DFFF">Top Talent Score</text>
+  </g>
+
+  <!-- Bottom caption -->
+  <text x="320" y="486" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#335F92" text-anchor="middle">SkillKwiz — Verified Skills, Simplified Hiring</text>
+</svg>

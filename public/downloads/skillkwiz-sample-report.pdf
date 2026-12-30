@@ -1,0 +1,104 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 1395 >>
+stream
+BT
+/F2 22 Tf
+0 0.255 0.553 rg
+56 756 Td
+(SkillKwiz) Tj
+/F1 11 Tf
+0.969 0.243 0.365 rg
+0 -18 Td
+(Verified Skills, Simplified Hiring) Tj
+ET
+0 0.255 0.553 RG
+1.5 w
+56 724 m 556 724 l S
+BT
+/F2 16 Tf
+0.06 0.09 0.16 rg
+56 690 Td
+(Candidate Skill Assessment Report \(Sample\)) Tj
+/F1 11 Tf
+0.32 0.38 0.45 rg
+0 -22 Td
+(Static placeholder PDF report triggered by the View Report action.) Tj
+/F1 11 Tf
+0.14 0.16 0.2 rg
+0 -14 Td
+0 -18 Td
+(Candidate Name:   Sample Candidate) Tj
+0 -18 Td
+(Organization:     SkillKwiz) Tj
+0 -18 Td
+(Location:         Bangalore, India) Tj
+0 -18 Td
+(Assessment Mode:  Secure Proctored Center) Tj
+0 -18 Td
+(Overall Result:   85th Percentile \(Verified\)) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(Skill Breakdown:) Tj
+0 -18 Td
+(- C# Programming:          88 / 100  \(Strong\)) Tj
+0 -18 Td
+(- Java Fundamentals:       84 / 100  \(Proficient\)) Tj
+0 -18 Td
+(- SQL & Databases:         83 / 100  \(Proficient\)) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(Verification Checks:) Tj
+0 -18 Td
+(- Identity Authentication: Passed) Tj
+0 -18 Td
+(- Proctoring Integrity:    Verified) Tj
+0 -18 Td
+(- Assessment Timestamp:    Sample Record) Tj
+0 -18 Td
+() Tj
+0 -18 Td
+(Note: This is a static sample report for demonstration purposes.) Tj
+ET
+0.85 0.88 0.92 RG
+0.75 w
+56 80 m 556 80 l S
+BT
+/F1 9 Tf
+0.42 0.46 0.52 rg
+56 62 Td
+(SkillKwiz | 5th Block, Jayanagar, Bangalore 560041 | info@skillkwiz.com | +91-9740377330) Tj
+ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1842
+%%EOF
