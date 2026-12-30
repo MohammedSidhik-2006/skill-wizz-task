@@ -158,10 +158,10 @@ export default function ScheduleAssessment({
             </label>
             <div className="relative">
               <select className="w-full bg-[#333333] rounded-lg px-4 py-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]">
-                <option>Enter your area&apos;s Zip code</option>
-                <option>560041</option>
-                <option>110001</option>
-                <option>110002</option>
+                <option value="">Select Zip Code</option>
+                <option value="560041">560041</option>
+                <option value="110001">110001</option>
+                <option value="110002">110002</option>
               </select>
               <div className="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                 <svg
@@ -187,7 +187,7 @@ export default function ScheduleAssessment({
             </label>
             <div className="relative">
               <select className="w-full bg-[#333333] rounded-lg px-4 py-3 text-white appearance-none focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]">
-                <option>Enter your Centre</option>
+                <option value="">Select Testing Centre</option>
                 <option>Jayanagar Assessment Centre — Bangalore</option>
                 <option>Koramangala Assessment Centre — Bangalore</option>
                 <option>Connaught Place Centre — New Delhi</option>

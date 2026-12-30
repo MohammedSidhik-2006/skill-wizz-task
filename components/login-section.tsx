@@ -7,15 +7,14 @@ import EmployeeRegistration from "@/components/employee-registeration";
 import EmployerRegistration from "@/components/employer-registeration";
 import SuccessMessage from "@/components/success-message";
 
-const SAMPLE_DOC_URL = "/downloads/skillkwiz-sample-document.pdf";
-
 export default function LoginSection() {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [signupType, setSignupType] = useState<"employee" | "employer">(
     "employee"
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [resetEmail, setResetEmail] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [popup, setPopup] = useState<{
     title: string;
@@ -34,6 +33,18 @@ export default function LoginSection() {
     });
   };
 
+  const handleForgotSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const targetEmail = resetEmail.trim() || email.trim();
+    setPopup({
+      title: "Reset Link Sent!",
+      message: `If an account exists for ${targetEmail}, password reset instructions have been sent to your inbox.`,
+      buttonText: "Back to Sign In",
+    });
+    setResetEmail("");
+    setMode("signin");
+  };
+
   const handleSignupComplete = () => {
     setPopup({
       title: "Thank You for Signing Up!",
@@ -49,7 +60,7 @@ export default function LoginSection() {
     <section className="py-14 md:py-20 bg-[#000c2a]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="bg-white rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] grid grid-cols-1 md:grid-cols-2">
-          {/* Left side — clean light-themed illustration replacing outline-icon/pink-ring graphic */}
+          {/* Left side — clean light-themed illustration */}
           <div className="bg-[#f0f7ff] p-6 sm:p-8 flex items-center justify-center">
             <Image
               src="/images/skill-assessment-light.svg"
@@ -61,7 +72,7 @@ export default function LoginSection() {
             />
           </div>
 
-          {/* Right side — Sign In / Sign Up Panel */}
+          {/* Right side — Sign In / Sign Up / Reset Password Panel */}
           <div className="bg-[#00418d] p-6 sm:p-8 flex flex-col justify-center">
             {/* Mode Toggle */}
             <div
@@ -72,10 +83,10 @@ export default function LoginSection() {
               <button
                 type="button"
                 role="tab"
-                aria-selected={mode === "signin"}
+                aria-selected={mode === "signin" || mode === "forgot"}
                 onClick={() => setMode("signin")}
                 className={`py-2.5 rounded-md text-sm font-semibold transition-colors ${
-                  mode === "signin"
+                  mode === "signin" || mode === "forgot"
                     ? "bg-white text-[#00418d] shadow"
                     : "text-white/80 hover:text-white"
                 }`}
@@ -144,13 +155,16 @@ export default function LoginSection() {
                       />
                       Remember me
                     </label>
-                    <a
-                      href={SAMPLE_DOC_URL}
-                      download="skillkwiz-sample-document.pdf"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setResetEmail(email);
+                        setMode("forgot");
+                      }}
                       className="text-[#c3dfff] hover:text-white hover:underline"
                     >
-                      Forget Password?
-                    </a>
+                      Forgot Password?
+                    </button>
                   </div>
 
                   <button
@@ -221,6 +235,50 @@ export default function LoginSection() {
                     Sign Up
                   </button>
                 </p>
+              </div>
+            ) : mode === "forgot" ? (
+              <div className="w-full">
+                <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 text-center md:text-left">
+                  Reset Password
+                </h2>
+                <p className="text-sm text-white/85 mb-5 text-center md:text-left">
+                  Enter your registered email address and we&apos;ll send you a
+                  password reset link.
+                </p>
+
+                <form onSubmit={handleForgotSubmit} className="space-y-4">
+                  <div>
+                    <label htmlFor="home-reset-email" className="sr-only">
+                      Registered Email
+                    </label>
+                    <input
+                      id="home-reset-email"
+                      type="email"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      placeholder="Enter your email address"
+                      required
+                      className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full bg-[#f73e5d] hover:bg-[#e13250] text-white p-3 rounded-lg font-semibold transition-colors min-h-[44px]"
+                  >
+                    Send Reset Link
+                  </button>
+
+                  <div className="text-center pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setMode("signin")}
+                      className="text-sm text-[#c3dfff] hover:text-white hover:underline"
+                    >
+                      Back to Sign In
+                    </button>
+                  </div>
+                </form>
               </div>
             ) : (
               <div className="w-full">

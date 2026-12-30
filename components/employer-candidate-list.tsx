@@ -118,7 +118,10 @@ export default function EmployerCandidateList() {
   return (
     <div className="text-white">
       {/* Responsive Search Bar */}
-      <div className="bg-[#1a2b4a] rounded-2xl md:rounded-full overflow-hidden mb-6">
+      <form
+        onSubmit={(e) => e.preventDefault()}
+        className="bg-[#1a2b4a] rounded-2xl md:rounded-full overflow-hidden mb-6"
+      >
         <div className="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-gray-600/80">
           <div className="flex items-center px-4 py-3">
             <Search className="w-5 h-5 mr-2 text-gray-400 shrink-0" />
@@ -187,14 +190,14 @@ export default function EmployerCandidateList() {
               Clear
             </button>
             <button
-              type="button"
+              type="submit"
               className="bg-[#00bcd4] text-white text-sm font-medium px-5 py-1.5 rounded-full hover:bg-[#00a5bb] transition-colors"
             >
               Search
             </button>
           </div>
         </div>
-      </div>
+      </form>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Filter Section */}

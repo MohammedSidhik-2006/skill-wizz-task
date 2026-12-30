@@ -81,12 +81,15 @@ export default function EmployerRegistration({
             </button>
           </div>
           {emailOtpSent && (
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-3">
               <input
                 type="text"
                 placeholder="Enter OTP"
                 className="w-40 bg-[#333333] rounded-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
               />
+              <span className="text-xs text-[#c3dfff]">
+                OTP sent to email (demo code: 123456)
+              </span>
             </div>
           )}
         </div>
@@ -109,12 +112,15 @@ export default function EmployerRegistration({
             </button>
           </div>
           {phoneOtpSent && (
-            <div className="mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-3">
               <input
                 type="text"
                 placeholder="Enter OTP"
                 className="w-40 bg-[#333333] rounded-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
               />
+              <span className="text-xs text-[#c3dfff]">
+                OTP sent to phone (demo code: 123456)
+              </span>
             </div>
           )}
         </div>

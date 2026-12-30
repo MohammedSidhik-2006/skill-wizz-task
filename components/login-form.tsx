@@ -2,9 +2,8 @@
 
 import type React from "react";
 import { useState } from "react";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
-
-const SAMPLE_DOC_URL = "/downloads/skillkwiz-sample-document.pdf";
+import Link from "next/link";
+import { Mail, Lock, Eye, EyeOff, ArrowLeft, CheckCircle2 } from "lucide-react";
 
 interface LoginFormProps {
   onLogin: (userType: "employer" | "employee") => void;
@@ -16,11 +15,97 @@ export default function LoginForm({ onLogin, onSignUp }: LoginFormProps) {
   const [password, setPassword] = useState("");
   const [userType, setUserType] = useState<"employer" | "employee">("employee");
   const [showPassword, setShowPassword] = useState(false);
+  const [isForgotMode, setIsForgotMode] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onLogin(userType);
   };
+
+  const handleResetSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetSent(true);
+  };
+
+  if (isForgotMode) {
+    return (
+      <div className="text-white">
+        <button
+          type="button"
+          onClick={() => {
+            setIsForgotMode(false);
+            setResetSent(false);
+          }}
+          className="inline-flex items-center gap-1.5 text-sm text-blue-300 hover:text-blue-200 mb-4"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Login
+        </button>
+
+        <h1 className="text-2xl sm:text-3xl font-semibold text-center mb-2">
+          Reset Password
+        </h1>
+        <p className="text-center text-gray-200 text-sm mb-6">
+          Enter your account email and we&apos;ll send password reset
+          instructions.
+        </p>
+
+        {resetSent ? (
+          <div className="bg-white/10 border border-white/20 rounded-xl p-5 text-center space-y-4">
+            <CheckCircle2 className="w-10 h-10 text-green-400 mx-auto" />
+            <p className="text-sm text-white/95">
+              Password reset instructions have been sent to{" "}
+              <strong>{resetEmail || "your email"}</strong>.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setIsForgotMode(false);
+                setResetSent(false);
+              }}
+              className="w-full py-2.5 rounded-lg bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white font-semibold hover:opacity-95 min-h-[44px]"
+            >
+              Return to Login
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={handleResetSubmit} className="space-y-5">
+            <div>
+              <label
+                htmlFor="reset-email"
+                className="block mb-2 text-sm font-medium"
+              >
+                Email
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                  <Mail className="w-5 h-5 text-gray-400" />
+                </div>
+                <input
+                  id="reset-email"
+                  type="email"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="Enter your registered email"
+                  className="w-full bg-[#333333] rounded-lg pl-10 pr-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
+                  required
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-3 rounded-lg bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white hover:opacity-95 font-semibold min-h-[44px]"
+            >
+              Send Reset Link
+            </button>
+          </form>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="text-white">
@@ -112,13 +197,17 @@ export default function LoginForm({ onLogin, onSignUp }: LoginFormProps) {
 
         {/* Forgot Password */}
         <div className="text-right">
-          <a
-            href={SAMPLE_DOC_URL}
-            download="skillkwiz-sample-document.pdf"
+          <button
+            type="button"
+            onClick={() => {
+              setResetEmail(email);
+              setResetSent(false);
+              setIsForgotMode(true);
+            }}
             className="text-blue-300 hover:text-blue-200 hover:underline text-sm"
           >
             Forgot Password?
-          </a>
+          </button>
         </div>
 
         {/* Login Button */}
@@ -142,13 +231,12 @@ export default function LoginForm({ onLogin, onSignUp }: LoginFormProps) {
                 Sign Up
               </button>
             ) : (
-              <a
-                href={SAMPLE_DOC_URL}
-                download="skillkwiz-sample-document.pdf"
-                className="text-blue-300 hover:text-blue-200 underline"
+              <Link
+                href="/services?mode=signup"
+                className="text-blue-300 hover:text-blue-200 font-semibold underline"
               >
                 Sign Up
-              </a>
+              </Link>
             )}
           </p>
         </div>
