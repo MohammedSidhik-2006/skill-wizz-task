@@ -176,24 +176,24 @@ export default function LetterCarousel() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#041533]/40 via-transparent to-transparent" />
 
-                {/* Centered Slide Content with clean frosted backing so bright images stay un-darkened */}
+                {/* Centered Slide Content with compact card so side graphics stay uncovered */}
                 <div className="relative z-10 flex flex-col justify-center items-center h-full px-12 sm:px-16 md:px-20 pb-8 text-center">
-                  <div className="rounded-2xl bg-[#041533]/75 px-5 py-4 sm:px-8 sm:py-5 shadow-xl border border-white/15 max-w-2xl">
-                    <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                  <div className="rounded-2xl bg-[#041533]/85 px-4 py-3.5 sm:px-6 sm:py-4 shadow-xl border border-white/15 max-w-[300px] sm:max-w-[380px]">
+                    <div className="flex flex-wrap justify-center items-center gap-1.5 sm:gap-2.5 mb-2.5 sm:mb-3">
                       {slide.letters.map((letter, letterIndex) => (
                         <div
                           key={`${slide.title}-${letterIndex}`}
-                          className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 flex items-center justify-center bg-gradient-to-br from-[#00418d] to-[#0066cc] text-white text-lg sm:text-xl md:text-3xl font-bold rounded-lg shadow-lg border border-white/15 transition-transform duration-200 hover:scale-105"
+                          className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 flex items-center justify-center bg-gradient-to-br from-[#00418d] to-[#0066cc] text-white text-base sm:text-xl md:text-2xl font-bold rounded-lg shadow-lg border border-white/15 transition-transform duration-200 hover:scale-105"
                         >
                           {letter}
                         </div>
                       ))}
                     </div>
 
-                    <h3 className="text-lg sm:text-2xl md:text-3xl font-bold text-white mb-1.5 drop-shadow">
+                    <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-1 drop-shadow">
                       {slide.title}
                     </h3>
-                    <p className="text-xs sm:text-sm md:text-base text-white/95 max-w-xl mx-auto">
+                    <p className="text-xs sm:text-sm text-white/90 leading-snug">
                       {slide.description}
                     </p>
                   </div>
