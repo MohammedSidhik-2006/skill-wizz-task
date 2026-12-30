@@ -96,9 +96,14 @@ export default function SiteHeader() {
               priority
               className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
             />
-            <span className="text-lg sm:text-xl font-bold tracking-tight text-white">
-              Skill<span className="text-[#f6c648]">Kwiz</span>
-            </span>
+            <div className="flex flex-col leading-tight">
+              <span className="text-lg sm:text-xl font-bold tracking-tight text-white leading-none">
+                Skill<span className="text-[#f6c648]">Kwiz</span>
+              </span>
+              <span className="text-[10px] sm:text-[11px] font-medium text-[#c3dfff] tracking-tight mt-0.5">
+                How much do you know?
+              </span>
+            </div>
           </Link>
 
           {/* Desktop Navigation */}

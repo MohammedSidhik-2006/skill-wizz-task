@@ -42,10 +42,11 @@ const slides: CarouselSlide[] = [
   {
     letters: ["H", "I", "R", "E"],
     title: "Hiring Simplified",
-    description: "Connect verified skills with the right opportunities",
+    description:
+      "The World's Largest Skill Assessment Library — connect verified skills with the right opportunities",
     backgroundImage: "/images/homepage/Carousel/Skill Library.jpg",
-    objectPosition: "object-top",
-    imageClassName: "bg-[#0a1d3d] object-cover",
+    objectPosition: "object-center",
+    imageClassName: "bg-white object-contain",
   },
 ];
 
@@ -173,27 +174,29 @@ export default function LetterCarousel() {
                   loading="eager"
                   decoding="async"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#041533]/85 via-[#041533]/25 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#041533]/40 via-transparent to-transparent" />
 
-                {/* Centered Slide Content with safe arrow clearance */}
-                <div className="relative z-10 flex flex-col justify-center items-center h-full px-12 sm:px-16 md:px-20 pb-10 text-center">
-                  <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 md:gap-4 mb-5 sm:mb-6">
-                    {slide.letters.map((letter, letterIndex) => (
-                      <div
-                        key={`${slide.title}-${letterIndex}`}
-                        className="w-11 h-11 sm:w-14 sm:h-14 md:w-20 md:h-20 flex items-center justify-center bg-gradient-to-br from-[#00418d] to-[#0066cc] text-white text-xl sm:text-2xl md:text-4xl font-bold rounded-lg shadow-lg border border-white/15 transition-transform duration-200 hover:scale-105"
-                      >
-                        {letter}
-                      </div>
-                    ))}
+                {/* Centered Slide Content with clean frosted backing so bright images stay un-darkened */}
+                <div className="relative z-10 flex flex-col justify-center items-center h-full px-12 sm:px-16 md:px-20 pb-8 text-center">
+                  <div className="rounded-2xl bg-[#041533]/75 px-5 py-4 sm:px-8 sm:py-5 shadow-xl border border-white/15 max-w-2xl">
+                    <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+                      {slide.letters.map((letter, letterIndex) => (
+                        <div
+                          key={`${slide.title}-${letterIndex}`}
+                          className="w-10 h-10 sm:w-12 sm:h-12 md:w-16 md:h-16 flex items-center justify-center bg-gradient-to-br from-[#00418d] to-[#0066cc] text-white text-lg sm:text-xl md:text-3xl font-bold rounded-lg shadow-lg border border-white/15 transition-transform duration-200 hover:scale-105"
+                        >
+                          {letter}
+                        </div>
+                      ))}
+                    </div>
+
+                    <h3 className="text-lg sm:text-2xl md:text-3xl font-bold text-white mb-1.5 drop-shadow">
+                      {slide.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm md:text-base text-white/95 max-w-xl mx-auto">
+                      {slide.description}
+                    </p>
                   </div>
-
-                  <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-2 drop-shadow">
-                    {slide.title}
-                  </h3>
-                  <p className="text-sm sm:text-base md:text-lg text-white/95 max-w-2xl drop-shadow">
-                    {slide.description}
-                  </p>
                 </div>
               </div>
             ))}
