@@ -2,25 +2,35 @@ import Image from "next/image";
 
 export default function AuthenticateSkillsSection() {
   return (
-    <section className="py-14 md:py-20 bg-white border-t border-slate-100">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-8 lg:gap-12">
-          {/* Left tech photo — cleanly framed, un-obscured */}
-          <div className="md:col-span-4 flex justify-center">
-            <div className="group relative w-full max-w-[290px] aspect-[2/3] rounded-2xl overflow-hidden border border-slate-200/80 sk-card-shadow hover:sk-card-shadow-hover transition-[transform,box-shadow] duration-300 hover:-translate-y-1">
+    <section className="py-12 md:py-16 bg-white border-t border-slate-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+          {/* Left 2 images — both clearly visible, zero overlap */}
+          <div className="lg:col-span-4 grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="group relative aspect-[2/3] rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 sk-card-shadow hover:sk-card-shadow-hover transition-[transform,box-shadow] duration-300 hover:-translate-y-1">
               <Image
-                src="/images/homepage/skills_5.png"
-                alt="Professional taking a digital skill assessment on a tablet"
+                src="/images/homepage/skills_1.png"
+                alt="Professional working on technical assessment"
                 fill
-                sizes="(max-width: 768px) 290px, 320px"
+                sizes="(max-width: 1024px) 45vw, 210px"
                 loading="lazy"
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="object-contain p-1 transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="group relative aspect-[2/3] rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 sk-card-shadow hover:sk-card-shadow-hover transition-[transform,box-shadow] duration-300 hover:-translate-y-1 mt-4 sm:mt-6">
+              <Image
+                src="/images/homepage/skills_2.png"
+                alt="Candidate in secure technology assessment environment"
+                fill
+                sizes="(max-width: 1024px) 45vw, 210px"
+                loading="lazy"
+                className="object-contain p-1 transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </div>
           </div>
 
           {/* Center content */}
-          <div className="md:col-span-4 text-center px-2">
+          <div className="lg:col-span-4 text-center px-2">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f73e5d] mb-3">
               Verified Evaluation
             </p>
@@ -35,16 +45,26 @@ export default function AuthenticateSkillsSection() {
             </p>
           </div>
 
-          {/* Right tech photo — cleanly framed, un-obscured */}
-          <div className="md:col-span-4 flex justify-center">
-            <div className="group relative w-full max-w-[290px] aspect-[2/3] rounded-2xl overflow-hidden border border-slate-200/80 sk-card-shadow hover:sk-card-shadow-hover transition-[transform,box-shadow] duration-300 hover:-translate-y-1">
+          {/* Right 2 images — both clearly visible, zero overlap */}
+          <div className="lg:col-span-4 grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="group relative aspect-[2/3] rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 sk-card-shadow hover:sk-card-shadow-hover transition-[transform,box-shadow] duration-300 hover:-translate-y-1 mt-4 sm:mt-6">
               <Image
-                src="/images/homepage/skills_6.png"
-                alt="Candidate reviewing digital assessment metrics"
+                src="/images/homepage/skills_3.png"
+                alt="Professional completing digital assessment"
                 fill
-                sizes="(max-width: 768px) 290px, 320px"
+                sizes="(max-width: 1024px) 45vw, 210px"
                 loading="lazy"
-                className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                className="object-contain p-1 transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            </div>
+            <div className="group relative aspect-[2/3] rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/80 sk-card-shadow hover:sk-card-shadow-hover transition-[transform,box-shadow] duration-300 hover:-translate-y-1">
+              <Image
+                src="/images/homepage/skills_4.png"
+                alt="Candidate reviewing verified assessment metrics"
+                fill
+                sizes="(max-width: 1024px) 45vw, 210px"
+                loading="lazy"
+                className="object-contain p-1 transition-transform duration-500 group-hover:scale-[1.03]"
               />
             </div>
           </div>

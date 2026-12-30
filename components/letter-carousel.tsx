@@ -173,7 +173,7 @@ export default function LetterCarousel() {
                   loading="eager"
                   decoding="async"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#041533]/80 via-[#041533]/45 to-[#041533]/30" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#041533]/85 via-[#041533]/25 to-transparent" />
 
                 {/* Centered Slide Content with safe arrow clearance */}
                 <div className="relative z-10 flex flex-col justify-center items-center h-full px-12 sm:px-16 md:px-20 pb-10 text-center">
