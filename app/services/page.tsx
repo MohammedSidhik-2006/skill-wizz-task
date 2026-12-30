@@ -1,7 +1,7 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { ChevronLeft, LogOut } from "lucide-react";
 import LoginForm from "@/components/login-form";
@@ -28,95 +28,87 @@ interface PopupState {
 
 function ServicesPortalContent() {
   const searchParams = useSearchParams();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userType, setUserType] = useState<UserRole | null>(null);
+  const router = useRouter();
+
+  const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<SkillKwizUser | null>(null);
-  const [isSignupView, setIsSignupView] = useState(false);
+  const [guestView, setGuestView] = useState<"login" | "signup">("login");
+  const [signupRole, setSignupRole] = useState<UserRole>("employee");
   const [popup, setPopup] = useState<PopupState | null>(null);
 
-  const [employeeScreen, setEmployeeScreen] = useState<
-    "registration" | "assessment"
-  >("assessment");
-  const [employerScreen, setEmployerScreen] = useState<
-    "registration" | "profile" | "assessment" | "candidates"
+  const [employerTab, setEmployerTab] = useState<
+    "profile" | "assessment" | "candidates"
   >("profile");
 
-  useEffect(() => {
-    const mode = searchParams.get("mode");
-    if (mode === "signup") {
-      setIsLoggedIn(true);
-      setIsSignupView(true);
-      setUserType((prev) => prev ?? "employee");
-      setEmployeeScreen("registration");
-      setEmployerScreen("registration");
-      return;
-    }
-
+  const syncFromStorage = useCallback(() => {
     const saved = getSessionUser();
+    setCurrentUser(saved);
+
+    const mode = searchParams.get("mode");
     if (saved) {
-      setCurrentUser(saved);
-      setIsLoggedIn(true);
-      setIsSignupView(false);
-      setUserType(saved.role);
-      setEmployeeScreen("assessment");
-      setEmployerScreen("profile");
+      // Signed-in users always see their active workspace, never forced back to signup
+      if (mode === "signup") {
+        router.replace("/services");
+      }
+    } else {
+      setGuestView(mode === "signup" ? "signup" : "login");
     }
-  }, [searchParams]);
+    setAuthReady(true);
+  }, [searchParams, router]);
+
+  useEffect(() => {
+    syncFromStorage();
+    window.addEventListener("skillkwiz-auth-changed", syncFromStorage);
+    return () => {
+      window.removeEventListener("skillkwiz-auth-changed", syncFromStorage);
+    };
+  }, [syncFromStorage]);
 
   const handleLogin = (user: SkillKwizUser) => {
     setCurrentUser(user);
-    setIsLoggedIn(true);
-    setIsSignupView(false);
-    setUserType(user.role);
     if (user.role === "employer") {
-      setEmployerScreen("profile");
-    } else {
-      setEmployeeScreen("assessment");
+      setEmployerTab("profile");
     }
   };
 
-  const handleSignUp = (type: UserRole) => {
-    setIsLoggedIn(true);
-    setIsSignupView(true);
-    setUserType(type);
-    if (type === "employer") {
-      setEmployerScreen("registration");
-    } else {
-      setEmployeeScreen("registration");
-    }
+  const handleStartSignUp = (role: UserRole) => {
+    setSignupRole(role);
+    setGuestView("signup");
   };
 
   const handleSignOut = () => {
     setSessionUser(null);
     setCurrentUser(null);
-    setIsLoggedIn(false);
-    setIsSignupView(false);
-    setUserType(null);
+    setGuestView("login");
+    router.replace("/services");
   };
 
   const handleEmployeeRegistrationComplete = (user?: SkillKwizUser) => {
-    if (user) setCurrentUser(user);
-    setIsSignupView(false);
     setPopup({
       title: "Thank You!",
       message: user
         ? `Welcome, ${user.firstName}! Your employee account (${user.email}) has been created. You can now schedule your skill assessment.`
-        : "Your employee registration has been created successfully. You can now proceed to schedule your skill assessment.",
+        : "Your employee registration has been created successfully.",
       buttonText: "Continue to Assessment",
-      onAfterClose: () => setEmployeeScreen("assessment"),
+      onAfterClose: () => {
+        if (user) setCurrentUser(user);
+        router.replace("/services");
+      },
     });
   };
 
   const handleEmployerRegistrationComplete = (user?: SkillKwizUser) => {
-    if (user) setCurrentUser(user);
-    setIsSignupView(false);
     setPopup({
       title: "Thank You!",
       message: user
         ? `Welcome, ${user.firstName}! Your employer account for ${user.company ?? "your organization"} (${user.email}) has been created.`
-        : "Your employer account has been created successfully. You can now access all employer features.",
+        : "Your employer account has been created successfully.",
       buttonText: "Continue to Profile",
-      onAfterClose: () => setEmployerScreen("profile"),
+      onAfterClose: () => {
+        if (user) setCurrentUser(user);
+        setEmployerTab("profile");
+        router.replace("/services");
+      },
     });
   };
 
@@ -164,167 +156,160 @@ function ServicesPortalContent() {
       {/* Consistent clearance below fixed pill header */}
       <div className="relative z-10 pt-24 sm:pt-28 px-4 sm:px-6">
         <div className="mx-auto max-w-5xl">
-          {!isLoggedIn ? (
-            <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-6 sm:p-8 max-w-md mx-auto shadow-2xl border border-white/10">
-              <LoginForm onLogin={handleLogin} onSignUp={handleSignUp} />
+          {!authReady ? (
+            <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-8 max-w-md mx-auto shadow-2xl border border-white/10 text-center text-white/80">
+              Loading your portal...
             </div>
-          ) : (
-            <>
-              {/* Top Portal Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-3">
+          ) : !currentUser ? (
+            guestView === "login" ? (
+              <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-6 sm:p-8 max-w-md mx-auto shadow-2xl border border-white/10">
+                <LoginForm
+                  onLogin={handleLogin}
+                  onSignUp={handleStartSignUp}
+                />
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <button
                     type="button"
                     onClick={() => {
-                      if (
-                        !isSignupView &&
-                        userType === "employee" &&
-                        employeeScreen === "assessment"
-                      ) {
-                        setIsLoggedIn(false);
-                      } else {
-                        setIsLoggedIn(false);
-                        setIsSignupView(false);
-                      }
+                      setGuestView("login");
+                      router.replace("/services");
                     }}
                     className="inline-flex items-center gap-1 text-white/90 hover:text-white text-sm font-medium"
                   >
                     <ChevronLeft className="w-5 h-5" />
-                    <span>Back to Login</span>
+                    <span>Already have an account? Login</span>
                   </button>
 
-                  {currentUser && !isSignupView && (
-                    <span className="hidden sm:inline-flex items-center rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs text-white/90">
-                      {currentUser.firstName} {currentUser.lastName} ({currentUser.email})
-                    </span>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSignupRole("employee")}
+                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
+                        signupRole === "employee"
+                          ? "bg-[#f6c648] text-[#050e2d]"
+                          : "bg-white/15 text-white hover:bg-white/25"
+                      }`}
+                    >
+                      Employee Signup
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSignupRole("employer")}
+                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
+                        signupRole === "employer"
+                          ? "bg-[#f6c648] text-[#050e2d]"
+                          : "bg-white/15 text-white hover:bg-white/25"
+                      }`}
+                    >
+                      Employer Signup
+                    </button>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  {isSignupView ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setUserType("employee");
-                          setEmployeeScreen("registration");
-                        }}
-                        className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
-                          userType === "employee"
-                            ? "bg-[#f6c648] text-[#050e2d]"
-                            : "bg-white/15 text-white hover:bg-white/25"
-                        }`}
-                      >
-                        Employee Signup
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setUserType("employer");
-                          setEmployerScreen("registration");
-                        }}
-                        className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
-                          userType === "employer"
-                            ? "bg-[#f6c648] text-[#050e2d]"
-                            : "bg-white/15 text-white hover:bg-white/25"
-                        }`}
-                      >
-                        Employer Signup
-                      </button>
-                    </>
-                  ) : (
-                    currentUser && (
-                      <button
-                        type="button"
-                        onClick={handleSignOut}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition-colors"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        Sign Out
-                      </button>
-                    )
-                  )}
-                </div>
-              </div>
-
-              {userType === "employee" ? (
                 <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-5 sm:p-8 shadow-2xl border border-white/10">
-                  {employeeScreen === "registration" ? (
+                  {signupRole === "employee" ? (
                     <EmployeeRegistration
                       onNext={handleEmployeeRegistrationComplete}
                     />
                   ) : (
-                    <ScheduleAssessment onSubmit={handleScheduleSubmitted} />
+                    <EmployerRegistration
+                      onSubmit={handleEmployerRegistrationComplete}
+                    />
                   )}
+                </div>
+              </>
+            )
+          ) : (
+            <>
+              {/* Signed-In Workspace Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div className="flex flex-wrap items-center gap-2 text-white">
+                  <span className="inline-flex items-center rounded-full bg-white/15 border border-white/20 px-3.5 py-1 text-xs sm:text-sm font-medium">
+                    {currentUser.firstName} {currentUser.lastName} ·{" "}
+                    <span className="capitalize ml-1 text-[#f6c648]">
+                      {currentUser.role}
+                    </span>
+                  </span>
+                  <span className="text-xs text-white/75 hidden sm:inline">
+                    {currentUser.email}
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign Out
+                </button>
+              </div>
+
+              {currentUser.role === "employee" ? (
+                <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-5 sm:p-8 shadow-2xl border border-white/10">
+                  <ScheduleAssessment onSubmit={handleScheduleSubmitted} />
                 </div>
               ) : (
                 <>
-                  {employerScreen === "registration" ? (
-                    <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-5 sm:p-8 shadow-2xl border border-white/10">
-                      <EmployerRegistration
-                        onSubmit={handleEmployerRegistrationComplete}
-                      />
+                  {/* Employer Navigation Tabs */}
+                  <div className="bg-[#b8bdc7]/35 rounded-xl p-1 mb-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setEmployerTab("profile")}
+                        className={`py-2.5 px-4 text-center text-white font-medium text-sm sm:text-base rounded-lg transition-colors ${
+                          employerTab === "profile"
+                            ? "bg-[#2d5184] shadow"
+                            : "hover:bg-white/10"
+                        }`}
+                      >
+                        Profile
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEmployerTab("assessment")}
+                        className={`py-2.5 px-4 text-center text-white font-medium text-sm sm:text-base rounded-lg transition-colors ${
+                          employerTab === "assessment"
+                            ? "bg-[#2d5184] shadow"
+                            : "hover:bg-white/10"
+                        }`}
+                      >
+                        Assessment Request
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEmployerTab("candidates")}
+                        className={`py-2.5 px-4 text-center text-white font-medium text-sm sm:text-base rounded-lg transition-colors ${
+                          employerTab === "candidates"
+                            ? "bg-[#2d5184] shadow"
+                            : "hover:bg-white/10"
+                        }`}
+                      >
+                        Candidate List
+                      </button>
                     </div>
-                  ) : (
-                    <>
-                      {/* Employer Navigation Tabs */}
-                      <div className="bg-[#b8bdc7]/35 rounded-xl p-1 mb-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1">
-                          <button
-                            type="button"
-                            onClick={() => setEmployerScreen("profile")}
-                            className={`py-2.5 px-4 text-center text-white font-medium text-sm sm:text-base rounded-lg transition-colors ${
-                              employerScreen === "profile"
-                                ? "bg-[#2d5184] shadow"
-                                : "hover:bg-white/10"
-                            }`}
-                          >
-                            Profile
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEmployerScreen("assessment")}
-                            className={`py-2.5 px-4 text-center text-white font-medium text-sm sm:text-base rounded-lg transition-colors ${
-                              employerScreen === "assessment"
-                                ? "bg-[#2d5184] shadow"
-                                : "hover:bg-white/10"
-                            }`}
-                          >
-                            Assessment Request
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEmployerScreen("candidates")}
-                            className={`py-2.5 px-4 text-center text-white font-medium text-sm sm:text-base rounded-lg transition-colors ${
-                              employerScreen === "candidates"
-                                ? "bg-[#2d5184] shadow"
-                                : "hover:bg-white/10"
-                            }`}
-                          >
-                            Candidate List
-                          </button>
-                        </div>
-                      </div>
+                  </div>
 
-                      {/* Employer Content */}
-                      <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-5 sm:p-8 shadow-2xl border border-white/10">
-                        {employerScreen === "profile" && (
-                          <EmployerProfile
-                            user={currentUser}
-                            onProfileUpdated={setCurrentUser}
-                          />
-                        )}
-                        {employerScreen === "assessment" && (
-                          <EmployerAssessmentRequest
-                            onSubmit={handleAssessmentRequestSubmitted}
-                          />
-                        )}
-                        {employerScreen === "candidates" && (
-                          <EmployerCandidateList />
-                        )}
-                      </div>
-                    </>
-                  )}
+                  {/* Employer Content */}
+                  <div className="bg-gradient-to-br from-[#2d3e6f]/95 to-[#4f5f87]/95 rounded-2xl p-5 sm:p-8 shadow-2xl border border-white/10">
+                    {employerTab === "profile" && (
+                      <EmployerProfile
+                        user={currentUser}
+                        onProfileUpdated={setCurrentUser}
+                      />
+                    )}
+                    {employerTab === "assessment" && (
+                      <EmployerAssessmentRequest
+                        onSubmit={handleAssessmentRequestSubmitted}
+                      />
+                    )}
+                    {employerTab === "candidates" && (
+                      <EmployerCandidateList />
+                    )}
+                  </div>
                 </>
               )}
             </>

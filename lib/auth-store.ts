@@ -106,6 +106,7 @@ export function setSessionUser(user: SkillKwizUser | null): void {
         JSON.stringify({ email: user.email, role: user.role })
       );
     }
+    window.dispatchEvent(new Event("skillkwiz-auth-changed"));
   } catch {
     // Ignore storage errors
   }

@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut, User } from "lucide-react";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  getSessionUser,
+  setSessionUser,
+  type SkillKwizUser,
+} from "@/lib/auth-store";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -17,6 +22,7 @@ export default function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isNavigating, setIsNavigating] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [sessionUser, setLocalUser] = useState<SkillKwizUser | null>(null);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -28,9 +34,22 @@ export default function SiteHeader() {
     router.prefetch("/services?mode=signup");
   }, [router]);
 
+  // Keep header in sync with localStorage auth session
+  useEffect(() => {
+    const syncAuth = () => setLocalUser(getSessionUser());
+    syncAuth();
+    window.addEventListener("skillkwiz-auth-changed", syncAuth);
+    window.addEventListener("storage", syncAuth);
+    return () => {
+      window.removeEventListener("skillkwiz-auth-changed", syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
+
   useEffect(() => {
     setIsNavigating(false);
     setIsMenuOpen(false);
+    setLocalUser(getSessionUser());
   }, [pathname]);
 
   useEffect(() => {
@@ -58,6 +77,14 @@ export default function SiteHeader() {
     }
   };
 
+  const handleSignOut = () => {
+    setSessionUser(null);
+    setIsMenuOpen(false);
+    if (pathname === "/services") {
+      router.replace("/services");
+    }
+  };
+
   return (
     <header className="w-full fixed top-0 left-0 z-50 px-2 sm:px-4 pointer-events-none transform-gpu">
       {/* Instant visual navigation progress bar */}
@@ -81,7 +108,7 @@ export default function SiteHeader() {
             isScrolled ? "h-14 sm:h-[60px]" : "h-16"
           }`}
         >
-          {/* Logo + SkillKwiz Brand Name */}
+          {/* Logo + SkillKwiz Brand Name + Tagline */}
           <Link
             href="/"
             prefetch
@@ -134,14 +161,39 @@ export default function SiteHeader() {
                 </Link>
               );
             })}
-            <Link
-              href="/services?mode=signup"
-              prefetch
-              onClick={() => handleNavClick("/services?mode=signup")}
-              className="ml-2 inline-flex items-center justify-center rounded-full bg-[#f73e5d] hover:bg-[#e13250] active:scale-[0.97] text-white text-sm font-semibold px-5 py-1.5 whitespace-nowrap shadow-sm transition-[background-color,transform,box-shadow] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c648]"
-            >
-              Sign Up
-            </Link>
+
+            {sessionUser ? (
+              <div className="ml-2 flex items-center gap-1.5">
+                <Link
+                  href="/services"
+                  prefetch
+                  onClick={() => handleNavClick("/services")}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs lg:text-sm font-medium px-3.5 py-1.5 whitespace-nowrap transition-colors"
+                  title={`Signed in as ${sessionUser.email}`}
+                >
+                  <User className="w-3.5 h-3.5 text-[#f6c648]" />
+                  <span>{sessionUser.firstName}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="inline-flex items-center justify-center rounded-full bg-[#f73e5d]/90 hover:bg-[#f73e5d] text-white p-1.5 transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/services?mode=signup"
+                prefetch
+                onClick={() => handleNavClick("/services?mode=signup")}
+                className="ml-2 inline-flex items-center justify-center rounded-full bg-[#f73e5d] hover:bg-[#e13250] active:scale-[0.97] text-white text-sm font-semibold px-5 py-1.5 whitespace-nowrap shadow-sm transition-[background-color,transform,box-shadow] duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c648]"
+              >
+                Sign Up
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -186,14 +238,31 @@ export default function SiteHeader() {
                 </Link>
               );
             })}
-            <Link
-              href="/services?mode=signup"
-              prefetch
-              onClick={() => handleNavClick("/services?mode=signup")}
-              className="mt-2 inline-flex items-center justify-center rounded-full bg-[#f73e5d] hover:bg-[#e13250] active:scale-[0.98] text-white text-base font-semibold py-2.5 px-6 shadow-sm transition-[background-color,transform] duration-150"
-            >
-              Sign Up
-            </Link>
+
+            {sessionUser ? (
+              <div className="mt-2 flex items-center justify-between gap-2 bg-white/10 rounded-xl px-4 py-2.5">
+                <span className="text-sm text-white truncate">
+                  Signed in as <strong>{sessionUser.firstName}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f73e5d] hover:bg-[#e13250] text-white text-xs font-semibold px-3.5 py-1.5 shrink-0"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign Out
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/services?mode=signup"
+                prefetch
+                onClick={() => handleNavClick("/services?mode=signup")}
+                className="mt-2 inline-flex items-center justify-center rounded-full bg-[#f73e5d] hover:bg-[#e13250] active:scale-[0.98] text-white text-base font-semibold py-2.5 px-6 shadow-sm transition-[background-color,transform] duration-150"
+              >
+                Sign Up
+              </Link>
+            )}
           </div>
         )}
       </nav>
