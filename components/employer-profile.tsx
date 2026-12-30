@@ -1,24 +1,55 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Edit, Check, X } from "lucide-react";
 import Image from "next/image";
+import { updateUserProfile, type SkillKwizUser } from "@/lib/auth-store";
 
-export default function EmployerProfile() {
-  const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState({
-    name: "Robert Jane",
-    company: "Amazon",
-    department: "Human Resource",
-    contact: "6380101407",
+interface EmployerProfileProps {
+  user?: SkillKwizUser | null;
+  onProfileUpdated?: (user: SkillKwizUser) => void;
+}
+
+export default function EmployerProfile({
+  user,
+  onProfileUpdated,
+}: EmployerProfileProps) {
+  const buildProfile = (u?: SkillKwizUser | null) => ({
+    name: u ? `${u.firstName} ${u.lastName}`.trim() : "Robert Jane",
+    company: u?.company || "Amazon",
+    department: u?.department || "Human Resource",
+    contact: u?.phone || "6380101407",
   });
-  const [draft, setDraft] = useState(profile);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [profile, setProfile] = useState(() => buildProfile(user));
+  const [draft, setDraft] = useState(() => buildProfile(user));
+
+  useEffect(() => {
+    const next = buildProfile(user);
+    setProfile(next);
+    setDraft(next);
+  }, [user]);
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     setProfile(draft);
     setIsEditing(false);
+
+    if (user) {
+      const parts = draft.name.trim().split(/\s+/);
+      const firstName = parts[0] || user.firstName;
+      const lastName = parts.slice(1).join(" ") || user.lastName;
+      const updated = updateUserProfile(user.email, user.role, {
+        firstName,
+        lastName,
+        company: draft.company.trim(),
+        department: draft.department.trim(),
+        phone: draft.contact.trim(),
+      });
+      if (updated) onProfileUpdated?.(updated);
+    }
   };
 
   const handleCancel = () => {

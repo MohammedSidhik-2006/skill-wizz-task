@@ -1,11 +1,23 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound } from "lucide-react";
 import EmployeeRegistration from "@/components/employee-registeration";
 import EmployerRegistration from "@/components/employer-registeration";
 import SuccessMessage from "@/components/success-message";
+import {
+  authenticateUser,
+  findUserByEmail,
+  generateDemoOtp,
+  getSessionUser,
+  isValidEmail,
+  setSessionUser,
+  updateUserPassword,
+  type SkillKwizUser,
+} from "@/lib/auth-store";
 
 export default function LoginSection() {
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
@@ -14,52 +26,144 @@ export default function LoginSection() {
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [resetEmail, setResetEmail] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [sessionUser, setLocalSessionUser] = useState<SkillKwizUser | null>(
+    null
+  );
+
+  // Real 2-step Forgot Password state
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetCode, setResetCode] = useState<string | null>(null);
+  const [resetCodeInput, setResetCodeInput] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [resetError, setResetError] = useState<string | null>(null);
+
   const [popup, setPopup] = useState<{
     title: string;
     message: string;
     buttonText: string;
   } | null>(null);
 
+  useEffect(() => {
+    setLocalSessionUser(getSessionUser());
+  }, []);
+
   const handleSignInSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setAuthError(null);
+
+    if (!isValidEmail(email)) {
+      setAuthError("Please enter a valid email address.");
+      return;
+    }
+    if (!password) {
+      setAuthError("Please enter your password.");
+      return;
+    }
+
+    const res = authenticateUser(email, password);
+    if (!res.ok) {
+      setAuthError(res.error);
+      return;
+    }
+
+    setLocalSessionUser(res.user);
     setPopup({
-      title: "Thank You!",
-      message: email
-        ? `Signed in successfully as ${email}. You can explore assessments from the Services portal.`
-        : "Your sign-in request has been received. You can explore assessments from the Services portal.",
-      buttonText: "Close",
+      title: `Welcome back, ${res.user.firstName}!`,
+      message: `Signed in as ${res.user.email} (${res.user.role}). You can now manage your assessments in the Services portal.`,
+      buttonText: "Continue",
     });
   };
 
-  const handleForgotSubmit = (e: React.FormEvent) => {
+  const handleRequestResetCode = (e: React.FormEvent) => {
     e.preventDefault();
-    const targetEmail = resetEmail.trim() || email.trim();
+    setResetError(null);
+
+    if (!isValidEmail(resetEmail)) {
+      setResetError("Please enter a valid email address.");
+      return;
+    }
+
+    const found = findUserByEmail(resetEmail);
+    if (!found) {
+      setResetError(
+        "No registered account found with this email. Please sign up first."
+      );
+      return;
+    }
+
+    setResetCode(generateDemoOtp());
+    setResetCodeInput("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+  };
+
+  const handleConfirmReset = (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError(null);
+
+    if (!resetCode || resetCodeInput.trim() !== resetCode) {
+      setResetError("Verification code does not match. Please try again.");
+      return;
+    }
+    if (newPassword.length < 6) {
+      setResetError("New password must be at least 6 characters long.");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setResetError("New passwords do not match.");
+      return;
+    }
+
+    const res = updateUserPassword(resetEmail, newPassword);
+    if (!res.ok) {
+      setResetError(res.error);
+      return;
+    }
+
+    setEmail(res.user.email);
+    setPassword("");
+    setResetCode(null);
+    setResetCodeInput("");
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setMode("signin");
     setPopup({
-      title: "Reset Link Sent!",
-      message: `If an account exists for ${targetEmail}, password reset instructions have been sent to your inbox.`,
-      buttonText: "Back to Sign In",
+      title: "Password Updated!",
+      message: `Your password for ${res.user.email} has been reset. You can now sign in with your new password.`,
+      buttonText: "Sign In",
     });
-    setResetEmail("");
+  };
+
+  const handleSignupComplete = (user?: SkillKwizUser) => {
+    if (user) {
+      setLocalSessionUser(user);
+    }
+    setPopup({
+      title: "Thank You for Signing Up!",
+      message: user
+        ? `Welcome, ${user.firstName}! Your ${user.role} account (${user.email}) has been created and saved.`
+        : "Your registration has been submitted successfully.",
+      buttonText: "Close",
+    });
     setMode("signin");
   };
 
-  const handleSignupComplete = () => {
-    setPopup({
-      title: "Thank You for Signing Up!",
-      message:
-        signupType === "employee"
-          ? "Your employee registration has been submitted successfully. We will reach out with your next assessment steps."
-          : "Your employer registration has been submitted successfully. You can now access SkillKwiz employer features.",
-      buttonText: "Close",
-    });
+  const handleSignOut = () => {
+    setSessionUser(null);
+    setLocalSessionUser(null);
+    setEmail("");
+    setPassword("");
+    setAuthError(null);
   };
 
   return (
     <section className="py-14 md:py-20 bg-[#000c2a]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="bg-white rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] grid grid-cols-1 md:grid-cols-2">
+        <div className="bg-white rounded-2xl overflow-hidden ring-1 ring-white/15 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] grid grid-cols-1 md:grid-cols-2 items-stretch">
           {/* Left side — clean light-themed illustration */}
           <div className="bg-[#f0f7ff] p-6 sm:p-8 flex items-center justify-center">
             <Image
@@ -74,6 +178,33 @@ export default function LoginSection() {
 
           {/* Right side — Sign In / Sign Up / Reset Password Panel */}
           <div className="bg-[#00418d] p-6 sm:p-8 flex flex-col justify-center">
+            {sessionUser && (
+              <div className="mb-5 rounded-xl bg-white/10 border border-white/20 p-3.5 flex flex-wrap items-center justify-between gap-2 text-white text-xs sm:text-sm">
+                <div className="flex items-center gap-2 min-w-0">
+                  <CheckCircle2 className="w-4 h-4 text-green-400 shrink-0" />
+                  <span className="truncate">
+                    Signed in as <strong>{sessionUser.firstName}</strong> (
+                    {sessionUser.role})
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    href="/services"
+                    className="rounded-md bg-[#f6c648] text-[#041a4a] font-semibold px-2.5 py-1 text-xs hover:bg-[#eab730]"
+                  >
+                    Portal
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="rounded-md bg-white/15 hover:bg-white/25 px-2.5 py-1 text-xs"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Mode Toggle */}
             <div
               role="tablist"
@@ -84,7 +215,11 @@ export default function LoginSection() {
                 type="button"
                 role="tab"
                 aria-selected={mode === "signin" || mode === "forgot"}
-                onClick={() => setMode("signin")}
+                onClick={() => {
+                  setMode("signin");
+                  setAuthError(null);
+                  setResetError(null);
+                }}
                 className={`py-2.5 rounded-md text-sm font-semibold transition-colors ${
                   mode === "signin" || mode === "forgot"
                     ? "bg-white text-[#00418d] shadow"
@@ -97,7 +232,11 @@ export default function LoginSection() {
                 type="button"
                 role="tab"
                 aria-selected={mode === "signup"}
-                onClick={() => setMode("signup")}
+                onClick={() => {
+                  setMode("signup");
+                  setAuthError(null);
+                  setResetError(null);
+                }}
                 className={`py-2.5 rounded-md text-sm font-semibold transition-colors ${
                   mode === "signup"
                     ? "bg-[#f73e5d] text-white shadow"
@@ -110,11 +249,21 @@ export default function LoginSection() {
 
             {mode === "signin" ? (
               <div className="w-full">
-                <h2 className="text-xl sm:text-2xl font-bold text-white mb-5 text-center md:text-left">
+                <h2 className="text-xl sm:text-2xl font-bold text-white mb-4 text-center md:text-left">
                   Sign in to SkillKwiz
                 </h2>
 
-                <form onSubmit={handleSignInSubmit} className="space-y-4">
+                {authError && (
+                  <div
+                    role="alert"
+                    className="mb-4 flex items-start gap-2 rounded-lg bg-red-500/20 border border-red-400/50 px-3.5 py-2.5 text-xs sm:text-sm text-red-100"
+                  >
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-300" />
+                    <span>{authError}</span>
+                  </div>
+                )}
+
+                <form onSubmit={handleSignInSubmit} noValidate className="space-y-4">
                   <div>
                     <label htmlFor="home-login-email" className="sr-only">
                       Email
@@ -124,25 +273,37 @@ export default function LoginSection() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="Email"
+                      placeholder="Email (demo: employee@skillkwiz.com)"
                       required
                       className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
                     />
                   </div>
 
-                  <div>
+                  <div className="relative">
                     <label htmlFor="home-login-password" className="sr-only">
                       Password
                     </label>
                     <input
                       id="home-login-password"
-                      type="password"
+                      type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Password"
+                      placeholder="Password (demo: Password123)"
                       required
-                      className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
+                      className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 p-3 pr-10 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((p) => !p)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-gray-800"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -159,6 +320,8 @@ export default function LoginSection() {
                       type="button"
                       onClick={() => {
                         setResetEmail(email);
+                        setResetCode(null);
+                        setResetError(null);
                         setMode("forgot");
                       }}
                       className="text-[#c3dfff] hover:text-white hover:underline"
@@ -186,7 +349,7 @@ export default function LoginSection() {
                           setPopup({
                             title: "Google Sign-In",
                             message:
-                              "Google authentication is available in the production deployment. You can continue using Email/Password or create an account via Sign Up.",
+                              "OAuth providers require backend client keys in production. Use Email/Password (e.g. employee@skillkwiz.com / Password123) or create a new user via Sign Up.",
                             buttonText: "Close",
                           })
                         }
@@ -207,7 +370,7 @@ export default function LoginSection() {
                           setPopup({
                             title: "Apple Sign-In",
                             message:
-                              "Apple authentication is available in the production deployment. You can continue using Email/Password or create an account via Sign Up.",
+                              "OAuth providers require backend client keys in production. Use Email/Password (e.g. employee@skillkwiz.com / Password123) or create a new user via Sign Up.",
                             buttonText: "Close",
                           })
                         }
@@ -241,52 +404,131 @@ export default function LoginSection() {
                 <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 text-center md:text-left">
                   Reset Password
                 </h2>
-                <p className="text-sm text-white/85 mb-5 text-center md:text-left">
-                  Enter your registered email address and we&apos;ll send you a
-                  password reset link.
+                <p className="text-sm text-white/85 mb-4 text-center md:text-left">
+                  {!resetCode
+                    ? "Enter your registered email to receive a 6-digit verification code."
+                    : "Enter the verification code and set a new password."}
                 </p>
 
-                <form onSubmit={handleForgotSubmit} className="space-y-4">
-                  <div>
-                    <label htmlFor="home-reset-email" className="sr-only">
-                      Registered Email
-                    </label>
+                {resetError && (
+                  <div
+                    role="alert"
+                    className="mb-4 flex items-start gap-2 rounded-lg bg-red-500/20 border border-red-400/50 px-3.5 py-2.5 text-xs sm:text-sm text-red-100"
+                  >
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-300" />
+                    <span>{resetError}</span>
+                  </div>
+                )}
+
+                {!resetCode ? (
+                  <form
+                    onSubmit={handleRequestResetCode}
+                    noValidate
+                    className="space-y-4"
+                  >
+                    <div>
+                      <label htmlFor="home-reset-email" className="sr-only">
+                        Registered Email
+                      </label>
+                      <input
+                        id="home-reset-email"
+                        type="email"
+                        value={resetEmail}
+                        onChange={(e) => setResetEmail(e.target.value)}
+                        placeholder="Enter your registered email"
+                        required
+                        className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="w-full bg-[#f73e5d] hover:bg-[#e13250] text-white p-3 rounded-lg font-semibold transition-colors min-h-[44px]"
+                    >
+                      Send Verification Code
+                    </button>
+
+                    <div className="text-center pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setMode("signin")}
+                        className="text-sm text-[#c3dfff] hover:text-white hover:underline"
+                      >
+                        Back to Sign In
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <form
+                    onSubmit={handleConfirmReset}
+                    noValidate
+                    className="space-y-3.5"
+                  >
+                    <div className="rounded-lg bg-[#042578] border border-[#c3dfff]/30 px-3.5 py-2.5 text-xs text-[#c3dfff]">
+                      Verification code sent to <strong>{resetEmail}</strong>{" "}
+                      (demo code: <strong className="text-white">{resetCode}</strong>)
+                    </div>
+
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-gray-500 absolute left-3 top-3.5 pointer-events-none" />
+                      <input
+                        type="text"
+                        maxLength={6}
+                        value={resetCodeInput}
+                        onChange={(e) => setResetCodeInput(e.target.value)}
+                        placeholder="Enter 6-digit code"
+                        required
+                        className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 pl-9 pr-3 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
+                      />
+                    </div>
+
                     <input
-                      id="home-reset-email"
-                      type="email"
-                      value={resetEmail}
-                      onChange={(e) => setResetEmail(e.target.value)}
-                      placeholder="Enter your email address"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="New password (min 6 characters)"
                       required
                       className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
                     />
-                  </div>
 
-                  <button
-                    type="submit"
-                    className="w-full bg-[#f73e5d] hover:bg-[#e13250] text-white p-3 rounded-lg font-semibold transition-colors min-h-[44px]"
-                  >
-                    Send Reset Link
-                  </button>
+                    <input
+                      type="password"
+                      value={confirmNewPassword}
+                      onChange={(e) => setConfirmNewPassword(e.target.value)}
+                      placeholder="Confirm new password"
+                      required
+                      className="w-full bg-gray-100 text-gray-900 placeholder-gray-500 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#f6c648] min-h-[44px]"
+                    />
 
-                  <div className="text-center pt-1">
                     <button
-                      type="button"
-                      onClick={() => setMode("signin")}
-                      className="text-sm text-[#c3dfff] hover:text-white hover:underline"
+                      type="submit"
+                      className="w-full bg-[#f73e5d] hover:bg-[#e13250] text-white p-3 rounded-lg font-semibold transition-colors min-h-[44px]"
                     >
-                      Back to Sign In
+                      Update Password
                     </button>
-                  </div>
-                </form>
+
+                    <div className="text-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResetCode(null);
+                          setResetError(null);
+                        }}
+                        className="text-xs text-[#c3dfff] hover:text-white hover:underline"
+                      >
+                        Use a different email
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             ) : (
               <div className="w-full">
-                <div className="grid grid-cols-2 gap-2 mb-4">
+                <div className="grid grid-cols-2 gap-2 mb-5">
                   <button
                     type="button"
                     onClick={() => setSignupType("employee")}
-                    className={`py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
+                    className={`py-2 px-3 rounded-lg text-sm font-semibold transition-colors ${
                       signupType === "employee"
                         ? "bg-[#f6c648] text-[#041a4a]"
                         : "bg-white/15 text-white hover:bg-white/25"
@@ -297,7 +539,7 @@ export default function LoginSection() {
                   <button
                     type="button"
                     onClick={() => setSignupType("employer")}
-                    className={`py-2 px-3 rounded-lg text-sm font-medium transition-colors ${
+                    className={`py-2 px-3 rounded-lg text-sm font-semibold transition-colors ${
                       signupType === "employer"
                         ? "bg-[#f6c648] text-[#041a4a]"
                         : "bg-white/15 text-white hover:bg-white/25"
@@ -307,13 +549,11 @@ export default function LoginSection() {
                   </button>
                 </div>
 
-                <div className="max-h-[430px] overflow-y-auto pr-1">
-                  {signupType === "employee" ? (
-                    <EmployeeRegistration onNext={handleSignupComplete} />
-                  ) : (
-                    <EmployerRegistration onSubmit={handleSignupComplete} />
-                  )}
-                </div>
+                {signupType === "employee" ? (
+                  <EmployeeRegistration onNext={handleSignupComplete} />
+                ) : (
+                  <EmployerRegistration onSubmit={handleSignupComplete} />
+                )}
               </div>
             )}
           </div>

@@ -2,83 +2,198 @@
 
 import type React from "react";
 import { useState } from "react";
-import { Upload } from "lucide-react";
+import { Upload, Eye, EyeOff, AlertCircle } from "lucide-react";
+import {
+  generateDemoOtp,
+  isValidEmail,
+  isValidPhone,
+  registerUser,
+  type SkillKwizUser,
+} from "@/lib/auth-store";
 
 interface EmployeeRegistrationProps {
-  onNext: () => void;
+  onNext: (user?: SkillKwizUser) => void;
 }
 
 export default function EmployeeRegistration({
   onNext,
 }: EmployeeRegistrationProps) {
-  const [emailOtpSent, setEmailOtpSent] = useState(false);
-  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
+  const [emailOtpCode, setEmailOtpCode] = useState<string | null>(null);
+  const [emailOtpInput, setEmailOtpInput] = useState("");
+  const [phoneOtpCode, setPhoneOtpCode] = useState<string | null>(null);
+  const [phoneOtpInput, setPhoneOtpInput] = useState("");
+
   const [resumeName, setResumeName] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSendEmailOtp = () => {
+    setError(null);
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email address before requesting an OTP.");
+      return;
+    }
+    const code = generateDemoOtp();
+    setEmailOtpCode(code);
+    setEmailOtpInput("");
+  };
+
+  const handleSendPhoneOtp = () => {
+    setError(null);
+    if (!isValidPhone(phone)) {
+      setError("Please enter a valid phone number (7–15 digits) before requesting an OTP.");
+      return;
+    }
+    const code = generateDemoOtp();
+    setPhoneOtpCode(code);
+    setPhoneOtpInput("");
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onNext();
+    setError(null);
+
+    if (!firstName.trim() || !lastName.trim()) {
+      setError("Please enter both your first and last name.");
+      return;
+    }
+    if (!isValidEmail(email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      setError("Please enter a valid phone number (7–15 digits).");
+      return;
+    }
+    if (emailOtpCode && emailOtpInput.trim() !== emailOtpCode) {
+      setError("Email OTP does not match the verification code shown.");
+      return;
+    }
+    if (phoneOtpCode && phoneOtpInput.trim() !== phoneOtpCode) {
+      setError("Phone OTP does not match the verification code shown.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    const res = registerUser({
+      role: "employee",
+      firstName,
+      lastName,
+      email,
+      phone,
+      password,
+      resumeName: resumeName || undefined,
+    });
+
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+
+    onNext(res.user);
   };
 
   const handleReset = () => {
-    setEmailOtpSent(false);
-    setPhoneOtpSent(false);
+    setFirstName("");
+    setLastName("");
+    setEmail("");
+    setPhone("");
+    setPassword("");
+    setConfirmPassword("");
+    setEmailOtpCode(null);
+    setEmailOtpInput("");
+    setPhoneOtpCode(null);
+    setPhoneOtpInput("");
     setResumeName("");
+    setError(null);
   };
 
   return (
     <div className="text-white">
-      <h2 className="text-2xl sm:text-3xl font-semibold text-center mb-6">
+      <h2 className="text-2xl sm:text-3xl font-semibold text-center mb-5">
         Employee Registration
       </h2>
 
-      <form onSubmit={handleSubmit} onReset={handleReset} className="space-y-5">
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 rounded-lg bg-red-500/20 border border-red-400/50 px-4 py-3 text-sm text-red-100"
+        >
+          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-300" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} onReset={handleReset} noValidate className="space-y-4">
         {/* Name Fields */}
         <div>
-          <label className="block mb-2 text-sm font-medium">Name</label>
+          <label className="block mb-1.5 text-sm font-medium">Name</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
               placeholder="First Name"
               required
-              className="w-full bg-[#333333] rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
+              className="w-full bg-[#333333] rounded-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
             />
             <input
               type="text"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
               placeholder="Last Name"
               required
-              className="w-full bg-[#333333] rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
+              className="w-full bg-[#333333] rounded-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
             />
           </div>
         </div>
 
         {/* Email Field */}
         <div>
-          <label className="block mb-2 text-sm font-medium">Email</label>
+          <label className="block mb-1.5 text-sm font-medium">Email</label>
           <div className="flex">
             <input
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter Email"
               required
-              className="flex-1 min-w-0 bg-[#333333] rounded-l-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
+              className="flex-1 min-w-0 bg-[#333333] rounded-l-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
             />
             <button
               type="button"
-              className="bg-[#242424] rounded-r-lg px-4 py-3 text-sm font-medium text-white hover:bg-[#444444] whitespace-nowrap shrink-0 min-h-[44px]"
-              onClick={() => setEmailOtpSent(true)}
+              className="bg-[#242424] rounded-r-lg px-4 py-2.5 text-sm font-medium text-white hover:bg-[#444444] whitespace-nowrap shrink-0 min-h-[44px]"
+              onClick={handleSendEmailOtp}
             >
-              Get OTP
+              {emailOtpCode ? "Resend OTP" : "Get OTP"}
             </button>
           </div>
-          {emailOtpSent && (
+          {emailOtpCode && (
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <input
                 type="text"
-                placeholder="Enter OTP"
-                className="w-40 bg-[#333333] rounded-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
+                value={emailOtpInput}
+                onChange={(e) => setEmailOtpInput(e.target.value)}
+                placeholder="Enter 6-digit OTP"
+                maxLength={6}
+                className="w-40 bg-[#333333] rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
               />
               <span className="text-xs text-[#c3dfff]">
-                OTP sent to email (demo code: 123456)
+                OTP sent (demo code: <strong>{emailOtpCode}</strong>)
               </span>
             </div>
           )}
@@ -86,42 +201,94 @@ export default function EmployeeRegistration({
 
         {/* Phone Field */}
         <div>
-          <label className="block mb-2 text-sm font-medium">Phone</label>
+          <label className="block mb-1.5 text-sm font-medium">Phone</label>
           <div className="flex">
             <input
               type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               placeholder="Enter Phone No."
-              className="flex-1 min-w-0 bg-[#333333] rounded-l-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
+              required
+              className="flex-1 min-w-0 bg-[#333333] rounded-l-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
             />
             <button
               type="button"
-              className="bg-[#242424] rounded-r-lg px-4 py-3 text-sm font-medium text-white hover:bg-[#444444] whitespace-nowrap shrink-0 min-h-[44px]"
-              onClick={() => setPhoneOtpSent(true)}
+              className="bg-[#242424] rounded-r-lg px-4 py-2.5 text-sm font-medium text-white hover:bg-[#444444] whitespace-nowrap shrink-0 min-h-[44px]"
+              onClick={handleSendPhoneOtp}
             >
-              Get OTP
+              {phoneOtpCode ? "Resend OTP" : "Get OTP"}
             </button>
           </div>
-          {phoneOtpSent && (
+          {phoneOtpCode && (
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <input
                 type="text"
-                placeholder="Enter OTP"
-                className="w-40 bg-[#333333] rounded-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
+                value={phoneOtpInput}
+                onChange={(e) => setPhoneOtpInput(e.target.value)}
+                placeholder="Enter 6-digit OTP"
+                maxLength={6}
+                className="w-40 bg-[#333333] rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4]"
               />
               <span className="text-xs text-[#c3dfff]">
-                OTP sent to phone (demo code: 123456)
+                OTP sent (demo code: <strong>{phoneOtpCode}</strong>)
               </span>
             </div>
           )}
         </div>
 
+        {/* Password Fields */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block mb-1.5 text-sm font-medium">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Min 6 characters"
+                required
+                className="w-full bg-[#333333] rounded-lg pl-4 pr-10 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((p) => !p)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-white"
+              >
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+          <div>
+            <label className="block mb-1.5 text-sm font-medium">
+              Confirm Password
+            </label>
+            <input
+              type={showPassword ? "text" : "password"}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Re-enter password"
+              required
+              className="w-full bg-[#333333] rounded-lg px-4 py-2.5 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#4ECDC4] min-h-[44px]"
+            />
+          </div>
+        </div>
+
         {/* Upload Resume */}
         <div>
-          <label className="block mb-2 text-sm font-medium">Upload Resume</label>
-          <label className="w-full bg-[#333333] rounded-lg px-4 py-3 text-white hover:bg-[#444444] flex items-center cursor-pointer min-h-[44px]">
+          <label className="block mb-1.5 text-sm font-medium">
+            Upload Resume
+          </label>
+          <label className="w-full bg-[#333333] rounded-lg px-4 py-2.5 text-white hover:bg-[#444444] flex items-center cursor-pointer min-h-[44px]">
             <Upload className="w-5 h-5 mr-2 shrink-0" />
             <span className="truncate text-sm">
-              {resumeName || "Upload your Resume"}
+              {resumeName || "Upload your Resume (.pdf, .doc, .docx)"}
             </span>
             <input
               type="file"
@@ -133,16 +300,16 @@ export default function EmployeeRegistration({
         </div>
 
         {/* Buttons */}
-        <div className="flex flex-wrap justify-center gap-3 pt-3">
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
           <button
             type="submit"
             className="px-10 py-2.5 rounded-lg bg-gradient-to-r from-[#4ECDC4] to-[#2d8a84] text-white font-semibold hover:opacity-95 min-h-[44px]"
           >
-            Submit
+            Create Account
           </button>
           <button
             type="reset"
-            className="px-10 py-2.5 rounded-lg bg-[#333333] text-white hover:bg-[#444444] min-h-[44px]"
+            className="px-8 py-2.5 rounded-lg bg-[#333333] text-white hover:bg-[#444444] min-h-[44px]"
           >
             Reset
           </button>

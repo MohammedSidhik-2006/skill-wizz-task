@@ -28,7 +28,7 @@ export default function AboutPage() {
   return (
     <div className="bg-white overflow-x-clip">
       {/* Hero Section */}
-      <section className="relative w-full bg-[#00418d] text-white overflow-hidden pt-24 pb-14 md:pb-18">
+      <section className="relative w-full bg-[#00418d] text-white overflow-hidden pt-24 pb-14 md:pb-16">
         <video
           className="absolute inset-0 w-full h-full object-cover z-0 transform-gpu pointer-events-none"
           autoPlay
