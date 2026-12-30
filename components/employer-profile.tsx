@@ -1,14 +1,24 @@
 "use client";
 
 import type React from "react";
-import { useEffect, useState } from "react";
-import { Edit, Check, X } from "lucide-react";
-import Image from "next/image";
-import { updateUserProfile, type SkillKwizUser } from "@/lib/auth-store";
+import { useEffect, useRef, useState } from "react";
+import { Edit, Check, X, Camera, Trash2 } from "lucide-react";
+import {
+  compressAvatarImage,
+  updateUserProfile,
+  type SkillKwizUser,
+} from "@/lib/auth-store";
 
 interface EmployerProfileProps {
   user?: SkillKwizUser | null;
   onProfileUpdated?: (user: SkillKwizUser) => void;
+}
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "SK";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 export default function EmployerProfile({
@@ -20,17 +30,61 @@ export default function EmployerProfile({
     company: u?.company || "Amazon",
     department: u?.department || "Human Resource",
     contact: u?.phone || "6380101407",
+    avatar: u?.avatar || "",
   });
 
   const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState(() => buildProfile(user));
   const [draft, setDraft] = useState(() => buildProfile(user));
+  const [avatarInfo, setAvatarInfo] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const next = buildProfile(user);
     setProfile(next);
     setDraft(next);
   }, [user]);
+
+  const handleAvatarSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setAvatarError(null);
+    try {
+      const compressed = await compressAvatarImage(file);
+      const kb = Math.max(1, Math.round((compressed.length * 0.75) / 1024));
+      setAvatarInfo(`Compressed to ~${kb} KB`);
+
+      setProfile((prev) => ({ ...prev, avatar: compressed }));
+      setDraft((prev) => ({ ...prev, avatar: compressed }));
+
+      if (user) {
+        const updated = updateUserProfile(user.email, user.role, {
+          avatar: compressed,
+        });
+        if (updated) onProfileUpdated?.(updated);
+      }
+    } catch (err) {
+      setAvatarError(
+        err instanceof Error ? err.message : "Failed to process image."
+      );
+    }
+  };
+
+  const handleRemoveAvatar = () => {
+    setAvatarInfo(null);
+    setAvatarError(null);
+    setProfile((prev) => ({ ...prev, avatar: "" }));
+    setDraft((prev) => ({ ...prev, avatar: "" }));
+    if (user) {
+      const updated = updateUserProfile(user.email, user.role, {
+        avatar: "",
+      });
+      if (updated) onProfileUpdated?.(updated);
+    }
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,6 +101,7 @@ export default function EmployerProfile({
         company: draft.company.trim(),
         department: draft.department.trim(),
         phone: draft.contact.trim(),
+        avatar: draft.avatar,
       });
       if (updated) onProfileUpdated?.(updated);
     }
@@ -55,21 +110,81 @@ export default function EmployerProfile({
   const handleCancel = () => {
     setDraft(profile);
     setIsEditing(false);
+    setAvatarError(null);
   };
+
+  const activeAvatar = isEditing ? draft.avatar : profile.avatar;
+  const activeName = isEditing ? draft.name : profile.name;
 
   return (
     <div className="text-white">
       <div className="flex flex-col md:flex-row items-center md:items-start gap-8 bg-white/10 rounded-xl p-6">
-        <div className="w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden bg-gradient-to-b from-gray-300 to-gray-400 shrink-0">
-          <Image
-            src="/placeholder-user.jpg"
-            alt="Employer profile avatar"
-            width={160}
-            height={160}
-            className="w-full h-full object-cover"
+        {/* Avatar + Lightweight Upload Controls */}
+        <div className="flex flex-col items-center gap-2.5 shrink-0">
+          <div className="relative group w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden bg-gradient-to-br from-[#00418d] to-[#2d8a84] ring-4 ring-white/20 flex items-center justify-center shadow-lg">
+            {activeAvatar ? (
+              <img
+                src={activeAvatar}
+                alt={`${activeName} profile`}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-4xl sm:text-5xl font-bold text-white tracking-wide select-none">
+                {getInitials(activeName)}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              aria-label="Upload profile photo"
+              className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-medium gap-1"
+            >
+              <Camera className="w-6 h-6" />
+              <span>Change Photo</span>
+            </button>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            onChange={handleAvatarSelect}
+            className="hidden"
           />
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#c3dfff] hover:text-white bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full transition-colors"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              {activeAvatar ? "Change Pic" : "Add Profile Pic"}
+            </button>
+            {activeAvatar && (
+              <button
+                type="button"
+                onClick={handleRemoveAvatar}
+                aria-label="Remove profile photo"
+                className="inline-flex items-center text-xs text-red-200 hover:text-red-100 bg-red-500/20 hover:bg-red-500/30 p-1.5 rounded-full transition-colors"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          {avatarInfo && (
+            <span className="text-[11px] text-emerald-300">{avatarInfo}</span>
+          )}
+          {avatarError && (
+            <span className="text-[11px] text-red-300 max-w-[180px] text-center">
+              {avatarError}
+            </span>
+          )}
         </div>
 
+        {/* Profile Info / Edit Form */}
         <div className="flex-1 w-full">
           {!isEditing ? (
             <>
