@@ -11,7 +11,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white overflow-x-clip">
       {/* Hero Video Section with safe clearance below fixed header */}
-      <section className="relative w-full min-h-[540px] lg:min-h-[600px] pt-24 pb-20 sm:pb-24 text-white overflow-hidden bg-[#041a4a]">
+      <section className="relative w-full min-h-[520px] lg:min-h-[560px] pt-24 pb-14 sm:pb-16 text-white overflow-hidden bg-[#041a4a]">
         <video
           className="absolute inset-0 w-full h-full object-cover transform-gpu pointer-events-none"
           autoPlay
@@ -69,22 +69,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Call Center Visual cleanly flowing below the hero */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 -mt-14 sm:-mt-20 md:-mt-24">
-        <div className="flex justify-center">
-          <Image
-            src="/images/homepage/call-center.png"
-            alt="Assessment center professionals with headsets"
-            width={1280}
-            height={636}
-            loading="lazy"
-            className="w-full h-auto max-h-[270px] sm:max-h-[300px] object-contain drop-shadow-[0_14px_24px_rgba(4,26,74,0.16)]"
-          />
-        </div>
-      </div>
-
       {/* SkillKwiz Tag + 4-Slide Banner Carousel */}
-      <section className="relative z-10 pt-2 pb-12 md:pb-16 overflow-x-clip">
+      <section className="relative z-10 pt-8 md:pt-10 pb-12 md:pb-16 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="bg-[#f6c648] text-[#00418d] py-2.5 px-6 sm:px-7 inline-block rounded-lg md:transform md:-skew-x-6 sk-card-shadow">
             <h2 className="text-base sm:text-lg md:text-xl font-bold md:transform md:skew-x-6">
