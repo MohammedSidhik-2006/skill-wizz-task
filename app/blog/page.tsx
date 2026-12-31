@@ -82,10 +82,10 @@ export default function BlogPage() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   return (
-    <div className="w-full bg-white pt-24 pb-16 overflow-x-clip">
+    <div className="w-full bg-white pt-24 pb-12 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Hero Section */}
-        <section className="mb-14">
+        <section className="mb-10">
           <div className="text-center max-w-2xl mx-auto mb-8">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f73e5d] mb-2.5">
               SkillKwiz Resources
@@ -150,7 +150,7 @@ export default function BlogPage() {
         </section>
 
         {/* Secondary Blog Posts */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16 items-stretch">
+        <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12 items-stretch">
           {secondaryPosts.map((post) => (
             <article
               key={post.title}
@@ -184,15 +184,15 @@ export default function BlogPage() {
         </section>
 
         {/* Latest Insights & Trends */}
-        <section className="pt-10 border-t border-slate-100">
-          <div className="max-w-2xl mb-8">
+        <section className="pt-8 border-t border-slate-100">
+          <div className="max-w-2xl mb-6">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f73e5d] mb-2">
               Knowledge Library
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#00418d] tracking-tight mb-2.5">
               Latest Insights &amp; Trends
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed text-justify">
               Knowledge is the foundation of growth. Embrace new ideas, sharpen
               your skills, and stay inspired with insights that empower your
               personal and professional journey.

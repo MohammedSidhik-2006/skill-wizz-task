@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function AuthenticateSkillsSection() {
   return (
-    <section className="py-12 md:py-16 bg-white border-t border-slate-100">
+    <section className="py-10 md:py-14 bg-white border-t border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
           {/* Left 2 images — both clearly visible, zero overlap */}
@@ -37,7 +37,7 @@ export default function AuthenticateSkillsSection() {
             <h2 className="text-2xl sm:text-3xl font-bold text-[#00418d] tracking-tight text-balance mb-4 leading-tight">
               Authenticate Skills, Simplify Hiring
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-prose mx-auto">
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-prose mx-auto text-justify">
               SkillKwiz ensures professionals are evaluated accurately in their
               chosen fields. Our secure testing centers provide authenticated
               skill assessments, giving you instant access to verified

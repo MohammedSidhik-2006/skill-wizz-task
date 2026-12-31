@@ -28,7 +28,7 @@ export default function AboutPage() {
   return (
     <div className="bg-white overflow-x-clip">
       {/* Hero Section */}
-      <section className="relative w-full bg-[#00418d] text-white overflow-hidden pt-24 pb-14 md:pb-16">
+      <section className="relative w-full bg-[#00418d] text-white overflow-hidden pt-24 pb-12 md:pb-14">
         <video
           className="absolute inset-0 w-full h-full object-cover z-0 transform-gpu pointer-events-none"
           autoPlay
@@ -60,7 +60,7 @@ export default function AboutPage() {
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-balance mb-5">
             Elevate Your Business
           </h1>
-          <p className="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-white/90 leading-relaxed mb-8">
+          <p className="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-white/90 leading-relaxed mb-7 text-justify sm:text-center">
             Skill assessments done with the utmost knowledge, integrity, trust,
             respect, and security. Our objective is to provide you with accurate
             insights into the skill levels of your current and prospective
@@ -77,7 +77,7 @@ export default function AboutPage() {
 
       {/* Vision / Mission / Purpose Section */}
       <Reveal>
-        <section className="w-full bg-white py-14 md:py-16">
+        <section className="w-full bg-white py-10 md:py-12">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
             {pillars.map((pillar) => (
               <div
@@ -97,7 +97,7 @@ export default function AboutPage() {
                 <h2 className="text-[#00418d] font-bold text-base tracking-[0.06em] mb-3 group-hover:text-white transition-colors duration-300">
                   {pillar.title}
                 </h2>
-                <p className="text-sm text-slate-600 group-hover:text-white/90 leading-relaxed transition-colors duration-300">
+                <p className="text-sm text-slate-600 group-hover:text-white/90 leading-relaxed text-justify transition-colors duration-300">
                   {pillar.text}
                 </p>
               </div>
@@ -108,17 +108,17 @@ export default function AboutPage() {
 
       {/* Who We Are Section — balanced side-by-side, zero horizontal gap or scrollbar */}
       <Reveal>
-        <section className="w-full bg-white py-12 md:py-16 border-t border-slate-100">
+        <section className="w-full bg-white py-10 md:py-12 border-t border-slate-100">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10 items-center">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f73e5d] mb-2.5">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f73e5d] mb-2">
                   Our Identity
                 </p>
-                <h2 className="text-3xl md:text-4xl font-bold text-[#00418d] tracking-tight mb-5">
+                <h2 className="text-3xl md:text-4xl font-bold text-[#00418d] tracking-tight mb-4">
                   Who We Are
                 </h2>
-                <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-5 max-w-prose">
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-4 max-w-prose text-justify">
                   We are your partner in skill assessment. Our expertise lies in
                   assessing skill levels in people and quantifying them
                   accurately through secure, proctored evaluations.
@@ -156,10 +156,10 @@ export default function AboutPage() {
       <Reveal>
         <section
           id="leadership"
-          className="w-full bg-slate-50/80 py-14 md:py-16 border-y border-slate-100"
+          className="w-full bg-slate-50/80 py-10 md:py-12 border-y border-slate-100"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-center">
               <div className="md:col-span-4 flex justify-center">
                 <div className="w-full max-w-[270px] rounded-2xl overflow-hidden sk-card-shadow bg-[#f73e5d]">
                   <div className="p-3 pb-0">
@@ -185,7 +185,7 @@ export default function AboutPage() {
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#00418d] tracking-tight mb-4">
                   Venugopal B A
                 </h2>
-                <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-4 max-w-prose">
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-4 max-w-prose text-justify">
                   Venugopal B A, a veteran leader in the IT industry with
                   experience spanning 24 years in senior leadership roles, has
                   chosen to take on the mantle of leading SkillKwiz. His
@@ -193,7 +193,7 @@ export default function AboutPage() {
                   services sector gave birth to the vision that is SkillKwiz
                   today.
                 </p>
-                <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-prose">
+                <p className="text-slate-600 text-sm sm:text-base leading-relaxed max-w-prose text-justify">
                   With a rich background in the technology industry, he aims to
                   establish SkillKwiz as an AI first and foremost company. He is
                   poised to take SkillKwiz to its next level of growth by
@@ -208,7 +208,7 @@ export default function AboutPage() {
 
       {/* Video Section — real video frame thumbnail + clean play overlay */}
       <Reveal>
-        <section className="w-full bg-white py-14 md:py-20">
+        <section className="w-full bg-white py-10 md:py-14">
           <div className="max-w-4xl mx-auto px-4 sm:px-6">
             <div className="text-center mb-8">
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f73e5d] mb-2">

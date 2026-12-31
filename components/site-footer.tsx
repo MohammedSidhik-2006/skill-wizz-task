@@ -5,7 +5,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 export default function Footer() {
   return (
     <footer className="bg-[#003b8e] text-white border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-9">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 lg:gap-10">
           {/* Brand / About Us Column */}
           <div className="md:col-span-5">
@@ -25,7 +25,7 @@ export default function Footer() {
                 Skill<span className="text-[#f6c648]">Kwiz</span>
               </span>
             </Link>
-            <p className="text-sm text-white/85 leading-relaxed mb-5 max-w-sm">
+            <p className="text-sm text-white/85 leading-relaxed mb-4 max-w-sm text-justify">
               SkillKwiz is at the forefront of transforming recruitment with
               innovative assessment solutions and best-in-class support.
             </p>

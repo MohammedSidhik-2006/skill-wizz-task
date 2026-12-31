@@ -11,7 +11,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-white overflow-x-clip">
       {/* Hero Video Section with safe clearance below fixed header */}
-      <section className="relative w-full min-h-[520px] lg:min-h-[560px] pt-24 pb-14 sm:pb-16 text-white overflow-hidden bg-[#041a4a]">
+      <section className="relative w-full min-h-[480px] lg:min-h-[520px] pt-24 pb-12 sm:pb-14 text-white overflow-hidden bg-[#041a4a]">
         <video
           className="absolute inset-0 w-full h-full object-cover transform-gpu pointer-events-none"
           autoPlay
@@ -34,7 +34,7 @@ export default function HomePage() {
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-[1.12] tracking-tight text-balance mb-5">
                 Assessments in Secure Centers
               </h1>
-              <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8">
+              <p className="text-base sm:text-lg text-white/90 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-7 text-justify">
                 SkillKwiz – Verified Skills, Simplified Hiring. Authenticated
                 assessments conducted in secure testing centers for data-driven
                 recruitment.
@@ -70,8 +70,8 @@ export default function HomePage() {
       </section>
 
       {/* SkillKwiz Tag + 4-Slide Banner Carousel */}
-      <section className="relative z-10 pt-8 md:pt-10 pb-12 md:pb-16 overflow-x-clip">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <section className="relative z-10 pt-6 md:pt-8 pb-10 md:pb-12 overflow-x-clip">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="bg-[#f6c648] text-[#00418d] py-2.5 px-6 sm:px-7 inline-block rounded-lg md:transform md:-skew-x-6 sk-card-shadow">
             <h2 className="text-base sm:text-lg md:text-xl font-bold md:transform md:skew-x-6">
               SkillKwiz – Verified Skills, Simplified Hiring

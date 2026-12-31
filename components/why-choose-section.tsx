@@ -27,7 +27,7 @@ const features = [
 
 export default function WhyChooseSection() {
   return (
-    <section className="py-16 md:py-20 text-white relative overflow-hidden bg-[#041a4a]">
+    <section className="py-12 md:py-16 text-white relative overflow-hidden bg-[#041a4a]">
       {/* Continuous unbroken dark blue plexus background */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <Image
@@ -50,7 +50,7 @@ export default function WhyChooseSection() {
       </div>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-        <div className="text-center max-w-2xl mx-auto mb-12">
+        <div className="text-center max-w-2xl mx-auto mb-10">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f6c648] mb-3">
             Platform Advantages
           </p>
@@ -69,7 +69,7 @@ export default function WhyChooseSection() {
         </div>
 
         {/* Clean non-overlapping responsive 3-column grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 mb-14 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 mb-10 items-stretch">
           {features.map((feature) => (
             <div
               key={feature.title}
@@ -88,7 +88,7 @@ export default function WhyChooseSection() {
               <h3 className="text-[#00418d] text-xl font-bold tracking-tight mb-3">
                 {feature.title}
               </h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
+              <p className="text-slate-600 text-sm leading-relaxed text-justify">
                 {feature.description}
               </p>
             </div>

@@ -105,12 +105,12 @@ export default function TestimonialsSection() {
 
   return (
     <section
-      className="py-14 md:py-20 bg-white border-t border-slate-100"
+      className="py-10 md:py-14 bg-white border-t border-slate-100"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-10">
+        <div className="text-center max-w-2xl mx-auto mb-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#f73e5d] mb-2.5">
             Client Voices
           </p>
@@ -201,8 +201,10 @@ export default function TestimonialsSection() {
                     </div>
                   </div>
                   <p
-                    className={`text-center leading-relaxed ${
-                      isCenter ? "text-sm sm:text-[15px]" : "text-xs line-clamp-4"
+                    className={`leading-relaxed ${
+                      isCenter
+                        ? "text-sm sm:text-[15px] text-justify"
+                        : "text-xs text-center line-clamp-4"
                     }`}
                   >
                     &ldquo;{testimonial.quote}&rdquo;
